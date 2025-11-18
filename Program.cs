@@ -2,18 +2,15 @@
 
 namespace EmployeeWage
 {
-    public class EmpWageBuilderObject
+    public class CompanyEmpWage
     {
-        public const int IS_PART_TIME = 1;
-        public const int IS_FULL_TIME = 2;
-        
-        private string company;
-        private int numOfWorkingDays;
-        private int empRatePerHour;
-        private int maxHoursPerMonth;
-        private int totalEmpWage;
+        public string company { get; }
+        public int numOfWorkingDays{ get; }
+        public int empRatePerHour{ get; }
+        public int maxHoursPerMonth{ get; }
+        public int totalEmpWage{ get; set; }
 
-        public EmpWageBuilderObject(string company,int empRatePerHour,int numOfWorkingDays,int maxHoursPerMonth)
+        public CompanyEmpWage(string company, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
         {
             this.company = company;
             this.empRatePerHour = empRatePerHour;
@@ -22,13 +19,52 @@ namespace EmployeeWage
 
         }
 
-        public void ComputeEmpWage()
+        public void setTotalEmpWage(int totalEmpWage)
+        {
+            this.totalEmpWage = totalEmpWage;
+        }
+
+        public string toString()
+        {
+            return "Total emp Wage for company : " + this.company + " is " + this.totalEmpWage;
+        }
+    }
+
+    public class EmpWageBuilderArray
+    {
+        public const int IS_PART_TIME = 1;
+        public const int IS_FULL_TIME = 2;
+        private int numOfCompany = 0;
+        private CompanyEmpWage[] companyEmpWageArray;
+
+        public EmpWageBuilderArray()
+        {
+            this.companyEmpWageArray = new CompanyEmpWage[5];
+        }
+
+        public void addCompnayEmpWage(string compnay, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
+        {
+            companyEmpWageArray[this.numOfCompany] =
+                new CompanyEmpWage(compnay, empRatePerHour, numOfWorkingDays, maxHoursPerMonth);
+            numOfCompany++;
+        }
+
+        public void computeEmpWage()
+        {
+            for (int i = 0; i < numOfCompany; i++)
+            {
+                companyEmpWageArray[i].setTotalEmpWage(this.ComputeEmpWage(this.companyEmpWageArray[i]));
+                Console.WriteLine(this.companyEmpWageArray[i].toString());
+            }
+        }
+    private int  ComputeEmpWage(CompanyEmpWage companyEmpWage)
         {
             int empHrs = 0, totalEmpHrs = 0, totalWorkingDays = 0;
-            Random random = new Random();
-            while (totalEmpHrs <= this.maxHoursPerMonth && totalWorkingDays < this.numOfWorkingDays)
+
+            while (totalEmpHrs <= companyEmpWage.maxHoursPerMonth && totalWorkingDays < companyEmpWage.numOfWorkingDays)
             {
                 totalWorkingDays++;
+                Random random = new Random();
                 int empCheck = random.Next(0, 3);
                 switch (empCheck)
                 {
@@ -47,25 +83,19 @@ namespace EmployeeWage
                 Console.WriteLine("Days "+ totalWorkingDays+ " emp hrs "+ empHrs);
             }
 
-            totalEmpWage = totalEmpHrs * this.empRatePerHour;
-            Console.WriteLine("Total emp wage for company : "+ company +" is "+ totalEmpWage);
+            return totalEmpHrs * companyEmpWage.empRatePerHour;
         }
 
-        public string toString()
-        {
-            return "Total emp Wage for company : " + this.company + " is " + this.totalEmpWage;
-        }
+
     }
     public class Program
     {
         public static void Main()
         {
-            EmpWageBuilderObject dMart = new EmpWageBuilderObject("Damrt", 20, 2, 10);
-            EmpWageBuilderObject reliance = new EmpWageBuilderObject("Reliance", 10, 4, 20);
-            dMart.ComputeEmpWage();
-            Console.WriteLine(dMart.toString());
-            reliance.ComputeEmpWage();
-            Console.WriteLine(reliance.toString());
+            EmpWageBuilderArray empWageBuilder = new EmpWageBuilderArray();
+            empWageBuilder.addCompnayEmpWage("DMart",20,2,10);
+            empWageBuilder.addCompnayEmpWage("Reliance",10,4,20);
+            empWageBuilder.computeEmpWage();
         }
     }
 }
