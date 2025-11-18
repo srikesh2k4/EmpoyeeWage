@@ -2,18 +2,33 @@
 
 namespace EmployeeWage
 {
-    public class Program
+    public class EmpWageBuilderObject
     {
         public const int IS_PART_TIME = 1;
         public const int IS_FULL_TIME = 2;
+        
+        private string company;
+        private int numOfWorkingDays;
+        private int empRatePerHour;
+        private int maxHoursPerMonth;
+        private int totalEmpWage;
 
-        public static int computeEmpWage(string company ,int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
+        public EmpWageBuilderObject(string company,int empRatePerHour,int numOfWorkingDays,int maxHoursPerMonth)
+        {
+            this.company = company;
+            this.empRatePerHour = empRatePerHour;
+            this.numOfWorkingDays = numOfWorkingDays;
+            this.maxHoursPerMonth = maxHoursPerMonth;
+
+        }
+
+        public void ComputeEmpWage()
         {
             int empHrs = 0, totalEmpHrs = 0, totalWorkingDays = 0;
-            while (totalEmpHrs <= maxHoursPerMonth && totalWorkingDays < numOfWorkingDays)
+            Random random = new Random();
+            while (totalEmpHrs <= this.maxHoursPerMonth && totalWorkingDays < this.numOfWorkingDays)
             {
                 totalWorkingDays++;
-                Random random = new Random();
                 int empCheck = random.Next(0, 3);
                 switch (empCheck)
                 {
@@ -29,21 +44,28 @@ namespace EmployeeWage
                 }
 
                 totalEmpHrs += empHrs;
-                Console.WriteLine("Days# " + totalWorkingDays + " Emp hrs " + empHrs);
-
+                Console.WriteLine("Days "+ totalWorkingDays+ " emp hrs "+ empHrs);
             }
 
-            int totalEmpWage = totalEmpHrs * empRatePerHour;
-            Console.WriteLine("Total Emp Wage for company  "+ company +" is "+ totalEmpWage);
-            return totalEmpWage;
+            totalEmpWage = totalEmpHrs * this.empRatePerHour;
+            Console.WriteLine("Total emp wage for company : "+ company +" is "+ totalEmpWage);
         }
 
-
-
+        public string toString()
+        {
+            return "Total emp Wage for company : " + this.company + " is " + this.totalEmpWage;
+        }
+    }
+    public class Program
+    {
         public static void Main()
         {
-            computeEmpWage("Dmart",20,2,10);
-            computeEmpWage("Jio", 10, 4, 20);
+            EmpWageBuilderObject dMart = new EmpWageBuilderObject("Damrt", 20, 2, 10);
+            EmpWageBuilderObject reliance = new EmpWageBuilderObject("Reliance", 10, 4, 20);
+            dMart.ComputeEmpWage();
+            Console.WriteLine(dMart.toString());
+            reliance.ComputeEmpWage();
+            Console.WriteLine(reliance.toString());
         }
     }
 }
