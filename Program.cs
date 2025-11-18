@@ -2,13 +2,21 @@
 
 namespace EmployeeWage
 {
+    public interface IComputeEmpWage
+    {
+        public void addCompanyEmpWage(string company, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth);
+        public void computeEmpWage();
+        public int getTotalWage(string company);
+    }
+
+
     public class CompanyEmpWage
     {
-        public string company { get; }
-        public int numOfWorkingDays{ get; }
-        public int empRatePerHour{ get; }
-        public int maxHoursPerMonth{ get; }
-        public int totalEmpWage{ get; set; }
+        public string company;
+        public int numOfWorkingDays;
+        public int empRatePerHour;
+        public int maxHoursPerMonth;
+        public int totalEmpWage;
 
         public CompanyEmpWage(string company, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
         {
@@ -16,7 +24,7 @@ namespace EmployeeWage
             this.empRatePerHour = empRatePerHour;
             this.numOfWorkingDays = numOfWorkingDays;
             this.maxHoursPerMonth = maxHoursPerMonth;
-
+            this.totalEmpWage = 0;
         }
 
         public void setTotalEmpWage(int totalEmpWage)
@@ -30,34 +38,38 @@ namespace EmployeeWage
         }
     }
 
-    public class EmpWageBuilderArray
+    public class EmpWageBuilder:IComputeEmpWage
     {
         public const int IS_PART_TIME = 1;
         public const int IS_FULL_TIME = 2;
-        private int numOfCompany = 0;
-        private CompanyEmpWage[] companyEmpWageArray;
 
-        public EmpWageBuilderArray()
+        private LinkedList<CompanyEmpWage> companyEmpWagesList;
+        private Dictionary<string, CompanyEmpWage> CompanyEmpWagesMap;
+
+        public EmpWageBuilder()
         {
-            this.companyEmpWageArray = new CompanyEmpWage[5];
+            this.companyEmpWagesList = new LinkedList<CompanyEmpWage>();
+            this.CompanyEmpWagesMap = new Dictionary<string, CompanyEmpWage>();
         }
 
-        public void addCompnayEmpWage(string compnay, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
+        public void addCompanyEmpWage(string company, int empRatePerHour, int numOfWorkingDays, int maxHoursPerMonth)
         {
-            companyEmpWageArray[this.numOfCompany] =
-                new CompanyEmpWage(compnay, empRatePerHour, numOfWorkingDays, maxHoursPerMonth);
-            numOfCompany++;
+            CompanyEmpWage companyEmpWage =
+                new CompanyEmpWage(company, empRatePerHour, numOfWorkingDays, maxHoursPerMonth);
+            this.companyEmpWagesList.AddLast(companyEmpWage);
+            this.CompanyEmpWagesMap.Add(company,companyEmpWage);
         }
-
+        
         public void computeEmpWage()
         {
-            for (int i = 0; i < numOfCompany; i++)
+            foreach (CompanyEmpWage companyEmpWage in this.companyEmpWagesList)
             {
-                companyEmpWageArray[i].setTotalEmpWage(this.ComputeEmpWage(this.companyEmpWageArray[i]));
-                Console.WriteLine(this.companyEmpWageArray[i].toString());
+                companyEmpWage.setTotalEmpWage(this.ComputeEmpWage(companyEmpWage));
+                Console.WriteLine(companyEmpWage.toString());
             }
         }
-    private int  ComputeEmpWage(CompanyEmpWage companyEmpWage)
+
+        private int ComputeEmpWage(CompanyEmpWage companyEmpWage)
         {
             int empHrs = 0, totalEmpHrs = 0, totalWorkingDays = 0;
 
@@ -80,22 +92,27 @@ namespace EmployeeWage
                 }
 
                 totalEmpHrs += empHrs;
-                Console.WriteLine("Days "+ totalWorkingDays+ " emp hrs "+ empHrs);
+                Console.WriteLine("Days " + totalWorkingDays + " emp hrs " + empHrs);
             }
 
             return totalEmpHrs * companyEmpWage.empRatePerHour;
         }
 
-
+        public int getTotalWage(string company)
+        {
+            return this.CompanyEmpWagesMap[company].totalEmpWage;
+        }
     }
+
     public class Program
     {
         public static void Main()
         {
-            EmpWageBuilderArray empWageBuilder = new EmpWageBuilderArray();
-            empWageBuilder.addCompnayEmpWage("DMart",20,2,10);
-            empWageBuilder.addCompnayEmpWage("Reliance",10,4,20);
+            EmpWageBuilder empWageBuilder = new EmpWageBuilder();
+            empWageBuilder.addCompanyEmpWage("Dmart",20,2,10);
+            empWageBuilder.addCompanyEmpWage("Reliance",10,4,20);
             empWageBuilder.computeEmpWage();
+            Console.WriteLine("Total wage for Dmart company " + empWageBuilder.getTotalWage("Dmart"));
         }
     }
 }
